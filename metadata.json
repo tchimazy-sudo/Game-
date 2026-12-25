@@ -1,0 +1,6 @@
+{
+  "name": "Square Elimination Football",
+  "description": "Harare Mabvuku Street Football Square Elimination game for up to 6 players with Single Player AI and Bluetooth/P2P multiplayer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
