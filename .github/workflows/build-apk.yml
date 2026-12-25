@@ -1,0 +1,35 @@
+name: build-apk
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - uses: actions/setup-java@v4
+        with: {distribution: 'temurin', java-version: '17'}
+      - run: npm install --legacy-peer-deps
+      - run: npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/bluetooth-le --legacy-peer-deps
+      - run: npm run build
+      - name: Setup Capacitor
+        run: |
+          if [ ! -f capacitor.config.ts ]; then npx cap init "Square Elimination" com.harare.square --web-dir=dist; fi
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+      - name: Generate keystore
+        run: keytool -genkeypair -v -keystore $GITHUB_WORKSPACE/release.keystore -alias mykey -keyalg RSA -keysize 2048 -validity 10000 -storepass moho12345 -keypass moho12345 -dname "CN=MOHO, OU=Dev, O=MOHO, L=Harare, S=Harare, C=ZW"
+      - name: Build APK
+        run: |
+          cd android && chmod +x gradlew
+          ./gradlew assembleRelease -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/release.keystore -Pandroid.injected.signing.store.password=moho12345 -Pandroid.injected.signing.key.alias=mykey -Pandroid.injected.signing.key.password=moho12345
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          files: android/app/build/outputs/apk/release/app-release.apk
+        env: {GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
