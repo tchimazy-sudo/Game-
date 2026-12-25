@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: 'temurin', java-version: '17'}
       - run: npm install --legacy-peer-deps
-      - run: npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/bluetooth-le --legacy-peer-deps
+      - run: npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
       - run: npm run build
       - name: Setup Capacitor
         run: |
