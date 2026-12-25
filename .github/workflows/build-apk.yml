@@ -18,7 +18,8 @@ jobs:
       - run: npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/bluetooth-le --legacy-peer-deps
       - run: npm run build
       - name: Setup Capacitor
-        run: |          rm -f capacitor.config.ts
+        run: |
+          rm -f capacitor.config.ts
           echo '{"appId":"com.harare.square","appName":"Square Elimination","webDir":"dist"}' > capacitor.config.json
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
